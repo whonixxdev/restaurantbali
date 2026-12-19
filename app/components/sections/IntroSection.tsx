@@ -1,52 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import {
-  animate,
-  motion,
-  useInView,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import Link from "next/link";
+import { FiArrowDown, FiArrowUpRight } from "react-icons/fi";
+import MagneticWrapper from "../animations/MagneticWrapper";
 
 const SECTION_COLOR = "#F8F6EF";
 
-const HEADING = "Six tables worth the journey across Bali";
-
-const STATS = [
-  { value: 6, label: "Restaurants" },
-  { value: 6, label: "Regions" },
-  { value: 4, label: "Criteria" },
+const PLACES = [
+  { name: "Mozaic", area: "Ubud" },
+  { name: "This Is Bali", area: "Ubud" },
+  { name: "Shrimpis", area: "Seminyak" },
+  { name: "Cuca", area: "Jimbaran" },
 ];
 
-interface CountUpProps {
-  to: number;
-}
-
-function CountUp({ to }: CountUpProps) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-20% 0px" });
-
-  useEffect(() => {
-    if (!inView || !ref.current) return;
-
-    const node = ref.current;
-
-    const controls = animate(0, to, {
-      duration: 1.6,
-      ease: "easeOut",
-      onUpdate: (value) => {
-        node.textContent = String(Math.round(value)).padStart(2, "0");
-      },
-    });
-
-    return () => controls.stop();
-  }, [inView, to]);
-
-  return <span ref={ref}>00</span>;
-}
-
 export default function IntroSection() {
+  const [isHovered, setIsHovered] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -65,7 +35,7 @@ export default function IntroSection() {
     <section
       ref={sectionRef}
       id="explore"
-      className="relative z-10 flex min-h-screen w-full items-center px-6 py-28 text-[#1A1917] sm:px-12 lg:px-24"
+      className="relative z-10 flex min-h-screen w-full flex-col items-center justify-between px-4 pt-24 pb-8 text-[#1A1917] sm:px-6 md:px-16 md:pt-32 md:pb-12 lg:px-32"
       style={{ backgroundColor: SECTION_COLOR }}
     >
       <div className="absolute top-0 left-0 w-full overflow-hidden leading-[0] transform -translate-y-[99%] pointer-events-none select-none">
@@ -79,60 +49,116 @@ export default function IntroSection() {
         </svg>
       </div>
 
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="mb-8 flex items-center gap-4">
-          <span className="h-px w-12 bg-[#8A651A]" />
-          <span className="font-serif text-sm font-medium uppercase tracking-[0.3em] text-[#8A651A]">
-            The Guide
-          </span>
+      <div className="max-w-5xl mx-auto flex flex-col gap-6 md:gap-10 items-center my-auto w-full">
+        <div className="flex flex-col gap-5 md:gap-9 max-w-4xl text-center mx-auto">
+          <p className="font-serif text-2xl sm:text-3xl md:text-4xl lg:text-[56px] font-medium leading-tight tracking-tight text-[#1A1917]">
+            Bali has plenty of places to eat. This guide covers four of them, in Ubud, Seminyak, and Jimbaran.
+          </p>
+
+          <p className="text-[#4A463F] text-sm sm:text-base md:text-xl max-w-3xl mx-auto leading-relaxed font-normal">
+            Each one serves a different kind of food: French cooking with Indonesian ingredients, Balinese street food, fresh seafood, and tapas. Use the guide to see what each place serves and where to find it.
+          </p>
         </div>
 
-        <h2 className="max-w-5xl font-serif text-4xl font-normal leading-[1.05] tracking-tight text-[#1A1917] sm:text-6xl lg:text-7xl">
-          {HEADING.split(" ").map((word, index) => (
-            <span
-              key={`${word}-${index}`}
-              className="mr-[0.25em] inline-block overflow-hidden py-[0.08em] align-bottom"
+        <ul className="grid w-full max-w-3xl grid-cols-2 gap-x-6 gap-y-6 border-t border-[#1A1917]/15 pt-6 text-left sm:grid-cols-4">
+          {PLACES.map((place) => (
+            <li key={place.name}>
+              <p className="font-sans text-[0.65rem] font-medium uppercase tracking-[0.3em] text-[#8A651A] sm:text-xs">
+                {place.area}
+              </p>
+              <p className="mt-2 font-serif text-xl font-medium text-[#1A1917] sm:text-2xl">
+                {place.name}
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="w-full flex justify-center pt-2">
+          <MagneticWrapper>
+            <div
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              className="flex items-center gap-2 cursor-pointer"
             >
-              <motion.span
-                className="inline-block"
-                initial={{ y: "110%" }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true, margin: "-10% 0px" }}
-                transition={{
-                  duration: 0.9,
-                  delay: index * 0.07,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+              <Link
+                href="/explore"
+                className="relative bg-[#1A1917] text-[#F8F6EF] text-[14px] sm:text-[15px] px-6 sm:px-8 py-3 sm:py-3.5 rounded-full flex items-center justify-center overflow-hidden border border-[#1A1917] shadow-sm"
               >
-                {word}
-              </motion.span>
-            </span>
-          ))}
-        </h2>
+                <motion.div
+                  className="absolute inset-0 bg-[#8A651A] z-0"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: isHovered ? "0%" : "100%" }}
+                  transition={{
+                    type: "tween",
+                    ease: "easeInOut",
+                    duration: 0.25,
+                  }}
+                  style={{
+                    left: isHovered ? "0%" : "auto",
+                  }}
+                />
+                <span className="relative z-10 font-medium lowercase select-none flex overflow-hidden h-[22px] leading-[22px]">
+                  {"explore".split("").map((char, index) => (
+                    <span key={index} className="relative block h-full">
+                      <motion.span
+                        className="block"
+                        animate={{ y: isHovered ? "-100%" : "0%" }}
+                        transition={{
+                          type: "tween",
+                          ease: [0.215, 0.61, 0.355, 1],
+                          duration: 0.3,
+                          delay: index * 0.02,
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                      <motion.span
+                        className="absolute top-full left-0 block"
+                        animate={{ y: isHovered ? "-100%" : "0%" }}
+                        transition={{
+                          type: "tween",
+                          ease: [0.215, 0.61, 0.355, 1],
+                          duration: 0.3,
+                          delay: index * 0.02,
+                        }}
+                      >
+                        {char}
+                      </motion.span>
+                    </span>
+                  ))}
+                </span>
+              </Link>
 
-        <motion.p
-          className="mt-10 max-w-xl font-sans text-base font-normal leading-7 text-[#4A463F] sm:text-lg"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-10% 0px" }}
-          transition={{ duration: 0.9, delay: 0.5, ease: "easeOut" }}
-        >
-          From the rice terraces of Ubud to the quiet northern coast, each
-          restaurant in this guide was chosen for its food, its setting, and the
-          care behind every plate.
-        </motion.p>
-
-        <div className="mt-16 grid grid-cols-3 gap-6 border-t border-[#1A1917]/15 pt-8">
-          {STATS.map((stat) => (
-            <div key={stat.label}>
-              <p className="font-serif text-5xl font-normal text-[#1A1917] sm:text-7xl">
-                <CountUp to={stat.value} />
-              </p>
-              <p className="mt-3 font-sans text-[0.65rem] font-medium uppercase tracking-[0.3em] text-[#4A463F] sm:text-xs">
-                {stat.label}
-              </p>
+              <div className="relative bg-[#1A1917] text-[#F8F6EF] p-3 sm:p-4 rounded-full aspect-square flex items-center justify-center overflow-hidden border border-[#1A1917] shadow-sm">
+                <motion.div
+                  className="absolute inset-0 bg-[#8A651A] z-0"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: isHovered ? "0%" : "100%" }}
+                  transition={{
+                    type: "tween",
+                    ease: "easeInOut",
+                    duration: 0.25,
+                  }}
+                  style={{
+                    left: isHovered ? "0%" : "auto",
+                  }}
+                />
+                <div className="relative z-10 flex items-center justify-center">
+                  <FiArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+              </div>
             </div>
-          ))}
+          </MagneticWrapper>
+        </div>
+      </div>
+
+      <div className="w-full flex justify-between items-center text-xs sm:text-sm text-[#4A463F] font-normal pt-4 md:pt-6 pb-2 md:pb-4 border-b border-[#1A1917]/15">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <FiArrowDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Scroll to Explore</span>
+        </div>
+        <div>
+          <span>Ubud · Seminyak · Jimbaran</span>
         </div>
       </div>
     </section>

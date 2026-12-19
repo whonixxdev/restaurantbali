@@ -1,16 +1,28 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
-import type { ReactNode } from "react";
+import Lenis from "lenis";
+import { useEffect } from "react";
 
-interface SmoothScrollProps {
-  children: ReactNode;
-}
+export default function SmoothScroll({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    useEffect(() => {
+        const lenis = new Lenis({
+            duration: 1.4,
+            smoothWheel: true,
+        });
 
-export default function SmoothScroll({ children }: SmoothScrollProps) {
-  return (
-    <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>
-      {children}
-    </ReactLenis>
-  );
+        function raf(time: number) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+
+        return () => lenis.destroy();
+    }, []);
+
+    return <>{children}</>;
 }
