@@ -85,20 +85,34 @@ Each restaurant should have its own detail page containing:
 
 ## 6. Tech Stack
 
-The technology stack will be finalized during development.
+### Core
+- **Framework:** Next.js
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
 
-Potential technologies:
+### Libraries & Dependencies
+- **Class Management:** clsx + tailwind-merge
+- **Smooth Scrolling:** Lenis
+- **Animation:** Motion (Framer Motion)
+- **Icons:** React Icons
 
-- Framework: Next.js
-- Language: TypeScript
-- Styling: Tailwind CSS
-- Animation: Motion / GSAP
-- Icons: Lucide
-- Maps: Leaflet or Google Maps
-- Deployment: Vercel
-- Version Control: Git & GitHub
+### Planned Libraries
+- **Advanced Animation:** GSAP
+- **UI Components:** 21st.dev
+- **Icons:** Lucide React
+- **Form Management:** React Hook Form
+- **Validation:** Zod
 
-Database and backend technologies will be selected when the project requires dynamic restaurant data management.
+### Maps & Location
+- **Map Integration:** Leaflet (planned)
+- **Alternative:** Google Maps
+
+### Development & Deployment
+- **Package Manager:** npm
+- **Version Control:** Git & GitHub
+- **Deployment:** Vercel
+
+Note: Planned libraries and integrations will be installed when required during development.
 
 ## 7. Design Direction
 
