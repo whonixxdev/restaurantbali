@@ -135,7 +135,7 @@ Follow these guidelines throughout development:
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/whonixxdev/restaurantbali
 ```
 
 Navigate to the project:
