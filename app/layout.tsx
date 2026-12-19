@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import Navbars from "./components/ui/navbars/Navbars";
 import SmoothScroll from "./components/animations/SmoothScroll";
+import Footer from "./components/ui/footer/footer";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll>
           <Navbars />
           {children}
+           <Footer />
         </SmoothScroll>
       </body>
     </html>
