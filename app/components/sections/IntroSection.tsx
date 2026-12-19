@@ -5,7 +5,6 @@ import { motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { FiArrowDown, FiArrowUpRight } from "react-icons/fi";
 import MagneticWrapper from "../animations/MagneticWrapper";
-import { LiquidMetalButton } from '../ui/buttons/buttonliquidmetal'
 
 const SECTION_COLOR = "#F8F6EF";
 
@@ -76,7 +75,6 @@ export default function IntroSection() {
 
         <div className="w-full flex justify-center pt-2">
           <MagneticWrapper>
-            {/* <LiquidMetalButton> */}
 
             <div
               onMouseEnter={() => setIsHovered(true)}
@@ -151,7 +149,6 @@ export default function IntroSection() {
                 </div>
               </div>
             </div>
-            {/* </LiquidMetalButton> */}
           </MagneticWrapper>
         </div>
       </div>
