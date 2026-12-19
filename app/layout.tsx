@@ -20,8 +20,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://discoverbalidining.my.id"),
   title: {
-    absolute: "Restaurant Bali | Discover the Best Dining Experiences",
+    default: "Restaurant Bali | Discover the Best Dining Experiences",
+    template: "%s | Bali Dining Guide",
   },
   description:
     "Discover the best restaurants, cafes, and culinary experiences across Bali. Explore dining destinations, local cuisine, and hidden gems throughout the island",
@@ -30,12 +32,38 @@ export const metadata: Metadata = {
     "Best Restaurants in Bali",
     "Bali Dining",
     "Bali Food Guide",
-    "Bali Cafe",
     "Culinary Experiences Bali",
+    "Ubud Restaurants",
+    "Seminyak Dining",
+    "Jimbaran Seafood",
   ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://discoverbalidining.my.id",
+    siteName: "Bali Dining Guide",
+    title: "Restaurant Bali | Discover the Best Dining Experiences",
+    description:
+      "Discover the best restaurants, cafes, and culinary experiences across Bali. Explore dining destinations, local cuisine, and hidden gems throughout the island",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Restaurant Bali | Discover the Best Dining Experiences",
+    description:
+      "Discover the best restaurants, cafes, and culinary experiences across Bali. Explore dining destinations, local cuisine, and hidden gems throughout the island",
+  },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 
@@ -46,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll>
           <Navbars />
           {children}
-           <Footer />
+          <Footer />
         </SmoothScroll>
       </body>
     </html>
