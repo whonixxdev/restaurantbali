@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import Navbars from "./components/ui/navbars/Navbars";
 import SmoothScroll from "./components/animations/SmoothScroll";
@@ -16,6 +16,13 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-poppins-next",
   display: "swap",
 });
 

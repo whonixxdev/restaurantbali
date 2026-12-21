@@ -13,6 +13,10 @@ const PLACES = [
   { name: "This Is Bali", area: "Ubud" },
   { name: "Shrimpis", area: "Seminyak" },
   { name: "Cuca", area: "Jimbaran" },
+  { name: "Bubba Gump Shrimp", area: "Sanur"},
+  { name: "Spice Beach", area: "Lovina"},
+  { name: "Jatiluwih", area: "Tabanan"},
+  { name: "NUSA", area: "Nusa Dua"}
 ];
 
 export default function IntroSection() {

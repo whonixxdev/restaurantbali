@@ -16,10 +16,8 @@ import { NotchNav } from "../../animations/Animations";
 const NAV_ITEMS: NotchItemData[] = [
   { id: "HOME", label: "HOME", icon: Home },
   { id: "EXPLORE", label: "EXPLORE", icon: Compass },
-  { id: "REGIONS", label: "REGIONS", icon: MapPin },
   { id: "ABOUT", label: "ABOUT", icon: Info },
   { id: "CONTACT", label: "CONTACT", icon: Mail },
-  { id: "RESERVATIONS", label: "RESERVATIONS", icon: CalendarDays, badge: "BOOK" },
 ];
 
 export default function Navbars() {
@@ -51,8 +49,8 @@ export default function Navbars() {
       items={NAV_ITEMS}
       activeId={activeId}
       position="top"
-      showLogo={false}
-      showRightContent={false}
+      showLogo={true}
+      showRightContent={true}
       onActiveChange={handleActiveChange}
     />
   );

@@ -266,32 +266,40 @@ export function AnimationMain() {
       const TRANSITION_DURATION = () =>
         SLIDER_CONFIG.settings.transitionDuration;
 
-      const slides = [
+      const SLIDES_SOURCE = [
+        {
+          title: "Creative Tapas Dining",
+          description:
+            "Globally inspired tapas made with fresh, locally sourced ingredients.",
+          media: "/assets/images/Background3.jpg",
+        },
         {
           title: "French Meets Indonesian",
           description:
             "Contemporary French cuisine crafted with seasonal Indonesian ingredients.",
-          media: "/assets/images/Mozaic.jpg",
+          media: "/assets/images/Background5.webp",
         },
         {
           title: "Authentic Balinese Flavours",
           description:
             "Traditional Balinese street food and Indonesian desserts, freshly prepared daily.",
-          media: "/assets/images/thisbali.webp",
+          media: "/assets/images/Background4.jpg",
         },
         {
           title: "Fresh Seafood Experience",
           description:
             "Fresh Vannamei shrimp, locally sourced seafood, and signature coastal dishes.",
-          media: "/assets/images/ShrimpisRestaurant.jpg",
+          media: "/assets/images/Background2.jpg",
         },
         {
-          title: "Creative Tapas Dining",
+          title: "A Southern Seafood Experience",
           description:
-            "Globally inspired tapas made with fresh, locally sourced ingredients.",
-          media: "/assets/images/CucaRestaurant.jpg",
+            "Southern American-inspired seafood featuring signature shrimp dishes, hearty classics, and a lively Forrest Gump-themed dining atmosphere.",
+          media: "/assets/images/Background1.jpg",
         },
       ];
+
+      let slides = SLIDES_SOURCE;
 
       const vertexShader = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
       const fragmentShader = `
@@ -551,12 +559,16 @@ export function AnimationMain() {
 
       const navigateToSlide = (targetIndex: number) => {
         if (isTransitioning || targetIndex === currentSlideIndex) return;
-        stopAutoSlideTimer();
-        quickResetProgress(currentSlideIndex);
 
         const currentTexture = slideTextures[currentSlideIndex];
         const targetTexture = slideTextures[targetIndex];
-        if (!currentTexture || !targetTexture) return;
+        if (!currentTexture || !targetTexture) {
+          safeStartTimer(100);
+          return;
+        }
+
+        stopAutoSlideTimer();
+        quickResetProgress(currentSlideIndex);
 
         isTransitioning = true;
         shaderMaterial.uniforms.uTexture1.value = currentTexture;
@@ -701,20 +713,54 @@ export function AnimationMain() {
         }
       };
 
+      const MAX_TEXTURE_EDGE = 2560;
+      const TEXTURE_TIMEOUT = 20000;
+
       const loadImageTexture = (src: string) =>
         new Promise<any>((resolve, reject) => {
+          const timer = setTimeout(
+            () => reject(new Error(`Timeout: ${src}`)),
+            TEXTURE_TIMEOUT,
+          );
           const l = new THREE.TextureLoader();
           l.load(
             src,
             (t: any) => {
+              clearTimeout(timer);
+              const image = t.image;
+              const longEdge = Math.max(image.width, image.height);
+
+              if (longEdge > MAX_TEXTURE_EDGE) {
+                const ratio = MAX_TEXTURE_EDGE / longEdge;
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.round(image.width * ratio);
+                canvas.height = Math.round(image.height * ratio);
+                const ctx = canvas.getContext("2d");
+
+                if (ctx) {
+                  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+                  t.dispose();
+                  const resized = new THREE.CanvasTexture(canvas);
+                  resized.minFilter = resized.magFilter = THREE.LinearFilter;
+                  resized.userData = {
+                    size: new THREE.Vector2(canvas.width, canvas.height),
+                  };
+                  resolve(resized);
+                  return;
+                }
+              }
+
               t.minFilter = t.magFilter = THREE.LinearFilter;
               t.userData = {
-                size: new THREE.Vector2(t.image.width, t.image.height),
+                size: new THREE.Vector2(image.width, image.height),
               };
               resolve(t);
             },
             undefined,
-            reject,
+            (error: unknown) => {
+              clearTimeout(timer);
+              reject(error);
+            },
           );
         });
 
@@ -781,14 +827,35 @@ export function AnimationMain() {
           new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shaderMaterial),
         );
 
-        for (const s of slides) {
-          try {
-            slideTextures.push(await loadImageTexture(s.media));
-          } catch {
-            console.warn("Failed texture");
-          }
-        }
+        const results = await Promise.allSettled(
+          slides.map((item) => loadImageTexture(item.media)),
+        );
         if (disposed) return;
+
+        const loadedSlides: typeof slides = [];
+        const loadedTextures: any[] = [];
+
+        results.forEach((result, index) => {
+          if (result.status === "fulfilled") {
+            loadedSlides.push(slides[index]);
+            loadedTextures.push(result.value);
+            return;
+          }
+          console.warn(
+            `Failed to load slide image: ${slides[index].media}`,
+            result.reason,
+          );
+        });
+
+        slideTextures = loadedTextures;
+
+        if (loadedSlides.length !== slides.length) {
+          const firstSlideChanged = loadedSlides[0] !== slides[0];
+          slides = loadedSlides;
+          createSlidesNavigation();
+          updateCounter(0);
+          if (firstSlideChanged && slides[0]) showInitialContent();
+        }
 
         if (slideTextures.length >= 2) {
           shaderMaterial.uniforms.uTexture1.value = slideTextures[0];
@@ -815,9 +882,11 @@ export function AnimationMain() {
       createSlidesNavigation();
       updateCounter(0);
 
-      const tEl = document.getElementById("mainTitle");
-      const dEl = document.getElementById("mainDesc");
-      if (tEl && dEl) {
+      const showInitialContent = () => {
+        const tEl = document.getElementById("mainTitle");
+        const dEl = document.getElementById("mainDesc");
+        if (!tEl || !dEl) return;
+        gsap.killTweensOf(dEl);
         tEl.innerHTML = splitText(slides[0].title);
         dEl.textContent = slides[0].description;
         gsap.fromTo(
@@ -837,7 +906,9 @@ export function AnimationMain() {
           { y: 20, opacity: 0 },
           { y: 0, opacity: 1, duration: 1, ease: "power3.out", delay: 0.8 },
         );
-      }
+      };
+
+      showInitialContent();
 
       initRenderer();
 
